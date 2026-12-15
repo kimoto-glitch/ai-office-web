@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#F8FAFC" />
+  <meta name="description" content="김미소님 전용 AI 비서실 — 제미나이와 피클이 함께 일하는 채팅방" />
+  <title>AI 비서실</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ── 로그인 게이트 ───────────────────────────────────── -->
+    <section id="loginView" class="gate hidden">
+      <div class="gate-card">
+        <div class="brand">
+          <img src="icon-192.png" alt="" width="56" height="56" />
+          <div>
+            <h1 id="gateTitle">AI 비서실</h1>
+            <p class="brand-sub">김미소님 전용 · 제미나이 + 피클</p>
+          </div>
+        </div>
+        <p class="gate-copy">Google 계정으로 들어가면 비서실이 열립니다.<br />허용된 계정 한 개만 입장할 수 있어요.</p>
+        <div id="gsiButton" class="gsi"></div>
+        <p id="loginStatus" class="hint">서버에 연결하는 중…</p>
+        <div class="gate-foot">
+          <button id="gateSettingsBtn" class="link-btn" type="button">서버 주소 · Client ID 설정</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 비서실 채팅 ─────────────────────────────────────── -->
+    <section id="chatView" class="chat hidden">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="conn-dot" id="connDot" aria-hidden="true"></span>
+          <div class="topbar-titles">
+            <h2 id="officeTitle">AI 비서실</h2>
+            <small id="connText">연결 확인 중…</small>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <label class="meeting-picker" title="자동 회의 턴 수">
+            <select id="meetingSelect" aria-label="자동 회의 턴 수">
+              <option value="0">회의 끄기</option>
+              <option value="4">4턴 회의</option>
+              <option value="6">6턴 회의</option>
+              <option value="8">8턴 회의</option>
+            </select>
+          </label>
+          <button id="refreshBtn" class="icon-btn" type="button" title="새로고침 (25초 자동)" aria-label="새로고침">🔄</button>
+          <button id="settingsBtn" class="icon-btn" type="button" title="설정" aria-label="설정">⚙️</button>
+        </div>
+      </header>
+
+      <div class="chips" id="mentionChips" aria-label="멘션 빠른 선택"></div>
+
+      <main class="messages" id="messages" aria-live="polite">
+        <div class="empty" id="emptyState">
+          <p class="empty-title">비서실이 조용해요.</p>
+          <p class="empty-sub">아래에 말을 걸어 보세요. @멘션으로 특정 AI만 부를 수 있어요.</p>
+        </div>
+      </main>
+
+      <div class="composer">
+        <div id="attachPreview" class="attach-preview hidden">
+          <img id="attachImg" alt="첨부 사진 미리보기" />
+          <button id="removeAttach" class="attach-remove" type="button" aria-label="첨부 삭제">✕</button>
+        </div>
+        <div class="composer-row">
+          <button id="attachBtn" class="icon-btn attach-btn" type="button" title="사진 첨부" aria-label="사진 첨부">📷</button>
+          <textarea id="input" rows="1" placeholder="비서실에 말 걸기" aria-label="메시지 입력"></textarea>
+          <button id="sendBtn" class="send-btn" type="button">전송</button>
+        </div>
+        <div class="composer-foot">
+          <button id="crossCheckBtn" class="mini-toggle" type="button" aria-pressed="false" title="연결된 AI가 서로의 답을 한 번 더 검토">교차검증</button>
+          <span class="foot-hint" id="footHint">사진은 800px JPEG로 자동 압축돼요</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── 설정 모달 ────────────────────────────────────────── -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="settingsTitle">비서실 설정</h3>
+        <button id="closeSettings" class="icon-btn" type="button" aria-label="닫기">✕</button>
+      </div>
+      <label class="field">
+        <span>Relay 서버 주소 (API_BASE)</span>
+        <input id="apiBaseInput" type="url" inputmode="url" placeholder="https://ai-office-relay.onrender.com" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>Google Client ID</span>
+        <input id="clientIdInput" type="text" placeholder="1234567890-abc.apps.googleusercontent.com" autocomplete="off" />
+      </label>
+      <div class="modal-actions">
+        <button id="testConnBtn" class="ghost-btn" type="button">연결 테스트</button>
+        <button id="saveSettings" class="primary-btn" type="button">저장</button>
+      </div>
+      <p id="settingsStatus" class="hint"></p>
+      <div class="modal-sep"></div>
+      <div class="modal-foot">
+        <span id="accountLabel" class="account"></span>
+        <button id="logoutBtn" class="link-btn" type="button">로그아웃</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <input type="file" id="fileInput" accept="image/*" hidden />
+
+  <script src="config.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
