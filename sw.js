@@ -3,7 +3,7 @@
    - 화면 이동: 네트워크 우선, 실패 시 캐시된 index.html
    - API(다른 도메인 /api/*): 캐시하지 않음 (항상 실시간)
 */
-const CACHE_NAME = "ai-office-v3";
+const CACHE_NAME = "ai-office-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",

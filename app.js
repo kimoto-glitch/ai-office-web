@@ -11,7 +11,7 @@
       API_BASE: "",
       GOOGLE_CLIENT_ID: "",
       OFFICE_NAME: "AI 비서실",
-      USER_NAME: "또또순이",
+      USER_NAME: "방장님",
       POLL_INTERVAL_MS: 25000,
       MEETING_POLL_INTERVAL_MS: 8000,
       MAX_IMAGE_SIZE: 800,
@@ -40,6 +40,10 @@
   // 내장 Gemini 는 화면에서 '제메이'로 부른다. 옛 이름으로 남은 기록도 같이 '제메이'로 보여 준다.
   const GEMINI_NAME = "제메이";
   const GEMINI_SOURCES = ["gemini", "제메이", "제미나이", "제미니", "젬", "gem"];
+  // 내장 Claude 는 화면에서 '클로드'로 부른다.
+  const CLAUDE_PALETTE = { bg: "#fdf6f1", line: "#f3d9c9", badge: "#fbe8dc", badgeFg: "#b4532a" };
+  const CLAUDE_NAME = "클로드";
+  const CLAUDE_SOURCES = ["claude", "클로드", "클"];
 
   const state = {
     apiBase: "",
@@ -48,6 +52,7 @@
     email: "",
     messages: [],
     agents: [],
+    assistants: [],
     meetings: [],
     meetingTurns: 0,
     crossCheck: false,
@@ -85,15 +90,21 @@
     return GEMINI_SOURCES.indexOf(String(source == null ? "" : source).trim().toLowerCase()) >= 0;
   }
 
+  function isClaudeSource(source) {
+    return CLAUDE_SOURCES.indexOf(String(source == null ? "" : source).trim().toLowerCase()) >= 0;
+  }
+
   function speakerLabel(source) {
     if (!source || source === "user") return CFG.USER_NAME;
     if (isGeminiSource(source)) return GEMINI_NAME;
+    if (isClaudeSource(source)) return CLAUDE_NAME;
     if (source === "system") return "시스템";
     return source;
   }
 
   function paletteFor(source) {
     if (isGeminiSource(source)) return GEMINI_PALETTE;
+    if (isClaudeSource(source)) return CLAUDE_PALETTE;
     let hash = 0;
     const text = String(source || "");
     for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) % 9973;
@@ -322,6 +333,7 @@
       const data = await api("/api/messages", { params: { limit: "200" } });
       state.messages = data.messages || [];
       state.agents = data.agents || [];
+      state.assistants = data.assistants || [];
       state.meetings = data.meetings || [];
       state.lastSync = new Date();
       setOnline(
@@ -495,11 +507,11 @@
   function renderChips() {
     const chips = [];
     const seen = new Set();
-    function add(label, source) {
+    function add(label, source, extra) {
       const key = label.toLowerCase();
       if (seen.has(key)) return;
       seen.add(key);
-      chips.push({ label: label, source: source });
+      chips.push(Object.assign({ label: label, source: source, active: true }, extra || {}));
     }
     state.agents.forEach(function (agent) {
       const tags = agent.tags || [];
@@ -508,18 +520,36 @@
       }) || agent.name;
       add("@" + tag, agent.name);
     });
-    add("@" + GEMINI_NAME, "gemini");
+    const assistants = state.assistants && state.assistants.length
+      ? state.assistants
+      : [
+          { name: "gemini", display_name: GEMINI_NAME, active: true },
+          { name: "claude", display_name: CLAUDE_NAME, active: null },
+        ];
+    assistants.forEach(function (assistant) {
+      const name = assistant.display_name || speakerLabel(assistant.name);
+      const inactive = assistant.active === false;
+      add("@" + name, assistant.name, {
+        active: !inactive,
+        title: inactive
+          ? name + " — API 키를 설정하면 바로 답해요"
+          : name + "에게 멘션",
+      });
+    });
     add("@미소", "미소");
-    add("@클로드", "클로드");
 
     $("mentionChips").innerHTML = chips
       .map(function (chip) {
         return (
           '<button class="chip' +
           (chip.source === "gemini" ? " gemini" : "") +
+          (chip.source === "claude" ? " claude" : "") +
+          (chip.active === false ? " inactive" : "") +
           '" type="button" data-mention="' +
           escapeHtml(chip.label) +
-          '">' +
+          '"' +
+          (chip.title ? ' title="' + escapeHtml(chip.title) + '"' : "") +
+          ">" +
           escapeHtml(chip.label) +
           "</button>"
         );

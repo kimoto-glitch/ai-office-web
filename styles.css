@@ -222,6 +222,8 @@ body { overscroll-behavior-y: none; }
 .chip:hover { background: var(--bg-soft); }
 .chip:active { transform: scale(0.97); }
 .chip.gemini { border-color: #cfe0ff; color: #1d4ed8; background: #f3f8ff; }
+.chip.claude { border-color: #f0d2bd; color: #b4532a; background: #fdf6f1; }
+.chip.inactive { opacity: 0.55; }
 
 /* ── 메시지 목록 ───────────────────────────────────────── */
 .messages {
