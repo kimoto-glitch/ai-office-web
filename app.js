@@ -37,6 +37,9 @@
     { bg: "#f0f9ff", line: "#e0f2fe", badge: "#e0f2fe", badgeFg: "#0369a1" },
   ];
   const GEMINI_PALETTE = { bg: "#f3f8ff", line: "#d7e6ff", badge: "#e8f0fe", badgeFg: "#1a73e8" };
+  // 내장 Gemini 는 화면에서 '제메이'로 부른다. 옛 이름으로 남은 기록도 같이 '제메이'로 보여 준다.
+  const GEMINI_NAME = "제메이";
+  const GEMINI_SOURCES = ["gemini", "제메이", "제미나이", "제미니", "젬", "gem"];
 
   const state = {
     apiBase: "",
@@ -78,15 +81,19 @@
     return String(url || "").trim().replace(/\/+$/, "");
   }
 
+  function isGeminiSource(source) {
+    return GEMINI_SOURCES.indexOf(String(source == null ? "" : source).trim().toLowerCase()) >= 0;
+  }
+
   function speakerLabel(source) {
     if (!source || source === "user") return CFG.USER_NAME;
-    if (source === "gemini") return "Gemini";
+    if (isGeminiSource(source)) return GEMINI_NAME;
     if (source === "system") return "시스템";
     return source;
   }
 
   function paletteFor(source) {
-    if (source === "gemini") return GEMINI_PALETTE;
+    if (isGeminiSource(source)) return GEMINI_PALETTE;
     let hash = 0;
     const text = String(source || "");
     for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) % 9973;
@@ -501,7 +508,7 @@
       }) || agent.name;
       add("@" + tag, agent.name);
     });
-    add("@Gemini", "gemini");
+    add("@" + GEMINI_NAME, "gemini");
     add("@미소", "미소");
     add("@클로드", "클로드");
 
