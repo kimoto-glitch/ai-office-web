@@ -11,7 +11,7 @@
       API_BASE: "",
       GOOGLE_CLIENT_ID: "",
       OFFICE_NAME: "AI 비서실",
-      USER_NAME: "김미소",
+      USER_NAME: "또또순이",
       POLL_INTERVAL_MS: 25000,
       MEETING_POLL_INTERVAL_MS: 8000,
       MAX_IMAGE_SIZE: 800,

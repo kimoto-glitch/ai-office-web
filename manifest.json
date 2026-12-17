@@ -1,7 +1,7 @@
 {
   "name": "AI 비서실",
   "short_name": "비서실",
-  "description": "김미소님 전용 AI 비서실 — 제메이와 피클이 함께 일하는 채팅방",
+  "description": "또또순이님 전용 AI 비서실 — 제메이와 피클이 함께 일하는 채팅방",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
